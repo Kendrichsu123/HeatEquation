@@ -1,7 +1,7 @@
 %% 
 
 % Define the folder path containing the CSV files
-folder_path = "<local path removed>"
+folder_path = "PUT PATH HERE"
 
 % Initialize arrays to store the data
 dx_values = [];
