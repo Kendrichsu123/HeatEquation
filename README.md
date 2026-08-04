@@ -1,5 +1,3 @@
-Solving the 1D Heat Equation using Physics-Informed Neural Networks
-Initial Conditions: 𝑢(𝑥,0)=sin(𝜋𝑥)
-Boundary Conditions: 𝑢(0,𝑡)=𝑢(1,𝑡)=0
-Domain: 𝑥∈[0,1]  and 𝑡∈[0,1]
-Using Google Drive for Desktop to download figures into cloud
+# 1D Heat Equation — PINN vs. Finite Differences
+
+A physics-informed neural network solving the 1D heat equation (u(x,0) = sin(πx), u(0,t) = u(1,t) = 0, on x, t ∈ [0,1]), benchmarked against an explicit finite-difference scheme across a sweep of grid spacings and thermal diffusivities. `RunSeeds.py` trains the PINN over multiple random seeds and writes seed-averaged error metrics to `All_CSV_Files_AvgSeed/`, which the MATLAB scripts consume to produce the figures — `ExplicitFDM_fig_2_1.m`, `showpinn_fig_2_2.m`, `ContourConstantD_fig3_2.m`, and `post-process_fig_4.m`. High school research (2023–25) with the NSF-Simons Center at UC Irvine, written up as a first-authored comparison of the two methods.
