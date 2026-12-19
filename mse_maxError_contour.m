@@ -1,5 +1,6 @@
 % Define the folder paths containing the CSV files
-folder_paths = "<local path removed>"
+% Folder of per-run CSVs over a (D, dt) grid; not included in this repository.
+folder_paths = "D,dt_Grid_csv"
 
 % Initialize arrays to store the data
 dx_values = [];

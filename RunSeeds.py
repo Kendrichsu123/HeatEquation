@@ -1,6 +1,6 @@
-#Example Command Prompt: sudo python RunSeeds --dx 0.1 0.2 --dt 0.1 0.2 --D 0.1 --seeds 0 1 2
-
-# Data obtained and used for post-processing is in the file "All_CSV_Files_AvgSeed"
+# Grid search: trains the PINN for every (dx, dt) pair and seed, then writes seed-averaged errors.
+# Example: python RunSeeds.py --dx 0.1 0.2 --dt 0.1 0.2 --D 1.0 --seeds 0 1 2 --out results
+# The seed-averaged results used for the paper's figures are in All_CSV_Files_AvgSeed/.
 import torch
 import numpy as np
 import matplotlib.pyplot as plt
@@ -11,13 +11,12 @@ import time
 import os
 import argparse
 import csv
-import shutil
 
 # Set default tensor type to double precision
 torch.set_default_dtype(torch.float64)
 
-# Path to your Google Drive
-google_drive_path = #your path
+# Output folder (set with --out)
+OUT_DIR = "results"
 
 def run(dx, dt, D, seed):
     torch.manual_seed(seed)
@@ -27,31 +26,24 @@ def run(dx, dt, D, seed):
     delta_X = dx
     delta_T = dt
 
-  #  # Path to your Google Drive
-  #  google_drive_path = '<local path removed>'
 
     # Name of the new folder
     new_folder = f'dx={delta_X}_dt={delta_T}_D={D}'
 
     # Full path of the new folder
-    new_folder_path = os.path.join(google_drive_path, new_folder)
+    new_folder_path = os.path.join(OUT_DIR, new_folder)
 
     # Create the new folder
     try:
         os.makedirs(new_folder_path)
-        print(f"Folder '{new_folder}' created successfully in Google Drive.")
+        print(f"Folder '{new_folder}' created.")
     except FileExistsError:
-        print(f"Folder '{new_folder}' already exists in Google Drive.")
+        print(f"Folder '{new_folder}' already exists.")
     except Exception as e:
         print(f"An error occurred: {e}")
 
     if not os.path.exists(new_folder_path):
         os.makedirs(new_folder_path)
-
-    # Create a separate folder for all CSV files
-  #  csv_folder_path = os.path.join(google_drive_path, 'All_CSV_Files')
-   # if not os.path.exists(csv_folder_path):
-   #     os.makedirs(csv_folder_path)    
 
     file_name = f'loss{delta_X}_{delta_T}_{D}.csv'
     file_path = os.path.join(new_folder_path, file_name)
@@ -272,8 +264,6 @@ def run(dx, dt, D, seed):
         writer = csv.writer(file)
         writer.writerows(MSE_data)
 
-    # Copy CSV file to the separate CSV folder
-   # shutil.copy2(file_path, os.path.join(csv_folder_path, file_name)) 
     
     fig, ax = plt.subplots()
 
@@ -462,9 +452,9 @@ def average_results(results):
         }
     return avg_results
 
-def save_results(avg_results, google_drive_path, D):
-    # Create or ensure All_CSV_Files folder exists
-    all_csv_folder = os.path.join(google_drive_path, 'All_CSV_Files')
+def save_results(avg_results, out_dir, D):
+    # Seed-averaged results go to <out>/All_CSV_Files_AvgSeed (same layout as the committed folder)
+    all_csv_folder = os.path.join(out_dir, 'All_CSV_Files_AvgSeed')
     os.makedirs(all_csv_folder, exist_ok=True)
 
     # Save averaged results for each dx, dt combination
@@ -487,15 +477,15 @@ if __name__ == "__main__":
     parser.add_argument('--dt', type=float, nargs='+', help="Delta t values")
     parser.add_argument('--D', type=float, help="Thermal Diffusivity value")
     parser.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2], help="Specific seeds to use")
-    parser.add_argument('--google_drive_path', type=str, 
-                        default=google_drive_path,
-                        help="Path to Google Drive folder")
+    parser.add_argument('--out', type=str, default=OUT_DIR,
+                        help="Output folder for figures and CSV files (default: results)")
     
     args = parser.parse_args()
-    
+    OUT_DIR = args.out
+
     results = grid_search(args.dx, args.dt, args.D, args.seeds)
     avg_results = average_results(results)
     
-    save_results(avg_results, args.google_drive_path, args.D)
+    save_results(avg_results, args.out, args.D)
     
     print("Grid search completed.")

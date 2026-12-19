@@ -1,47 +1,41 @@
-### cd "PUT PATH"
-### python "PUT PYTHON SCRIPT NAME" --dx _ _ _ --dt _ _ _ --Therm_Diff _ _ _ (The _ denotes the dx, dt, and Therm_Diff value you want to run)
+# Single run (one seed) with all diagnostic plots, for each combination of the values given.
+# Example: python heat_pinn.py --dx 0.1 --dt 0.05 --Therm_Diff 1.0 --out results
 
 import torch
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
 import torch.nn as nn
 import torch.optim as optim
-import torchvision
-import torchvision.transforms as transforms
-from torch.utils.data import DataLoader, TensorDataset, random_split
+from torch.utils.data import DataLoader, TensorDataset
 from mpl_toolkits.mplot3d import Axes3D
 import time
 import os
 import argparse
 import csv
 
-def run(dx, dt, Therm_Diff):
+def run(dx, dt, Therm_Diff, out_dir):
    
     # Data Preparation
     delta_X = dx
     delta_T = dt
     D = Therm_Diff
 
-    # Path to your Google Drive
-    google_drive_path = '<local path removed>'
-
     file_name = f'loss{delta_X}_{delta_T}_{D}.csv'
-    file_path = os.path.join(google_drive_path, file_name)
-    os.makedirs(google_drive_path, exist_ok=True)
+    file_path = os.path.join(out_dir, file_name)
+    os.makedirs(out_dir, exist_ok=True)
 
     # Name of the new folder
     new_folder = f'dx={delta_X}_dt={delta_T}_D={D}'
 
     # Full path of the new folder
-    new_folder_path = os.path.join(google_drive_path, new_folder)
+    new_folder_path = os.path.join(out_dir, new_folder)
 
     # Create the new folder
     try:
         os.makedirs(new_folder_path)
-        print(f"Folder '{new_folder}' created successfully in Google Drive.")
+        print(f"Folder '{new_folder}' created.")
     except FileExistsError:
-        print(f"Folder '{new_folder}' already exists in Google Drive.")
+        print(f"Folder '{new_folder}' already exists.")
     except Exception as e:
         print(f"An error occurred: {e}")
 
@@ -431,6 +425,7 @@ if __name__ == "__main__":
     parser.add_argument('--dx', type=float, nargs='+', help="Delta x values")
     parser.add_argument('--dt', type=float, nargs='+', help="Delta t values")
     parser.add_argument('--Therm_Diff', type=float, nargs='+', help="Thermal Diffusivity values")
+    parser.add_argument('--out', type=str, default='results', help="Output folder (default: results)")
     
     args = parser.parse_args()
     
@@ -438,4 +433,4 @@ if __name__ == "__main__":
         for dt in args.dt:
             for Therm_Diff in args.Therm_Diff:
                 print(f"Running with dx={dx}, dt={dt}, Therm_Diff={Therm_Diff}")
-                run(dx, dt, Therm_Diff)
+                run(dx, dt, Therm_Diff, args.out)

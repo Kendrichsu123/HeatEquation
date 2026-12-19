@@ -1,6 +1,8 @@
 % Define the folder paths containing the CSV files
-folder_path_1 = "<local path removed>"
-folder_path_2 = "<local path removed>"
+% Compares two diffusivities. Only the D = 1.0 results are in this repository (All_CSV_Files_AvgSeed);
+% regenerate the D = 0.5 folder with: python RunSeeds.py ... --D 0.5 --out results_D0.5
+folder_path_1 = "All_CSV_Files_AvgSeed"
+folder_path_2 = "results_D0.5/All_CSV_Files_AvgSeed"
 %% 
 % Function to process a single folder
 function [dx_values, dt_values, D_values, max_errors, MSE_values] = process_folder(folder_path)
